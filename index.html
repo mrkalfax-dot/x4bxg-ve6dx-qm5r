@@ -502,11 +502,14 @@ function sozCiz(t){if(!soz)return;const m=soz.m,tt=soz.t,g=W/CW,cx=W/2,cy=H*(.5-
 let isinma=false;
 // ---- frame
 let cur=null,nxt=null,started=false,count=0,last=0,t=0,bag=[],bagW=[],bagP=[],son=[],hizH=0,hizT=0,hiz=.5,egX=0;
+// the decks are remembered between launches, so nothing comes round again until all of it has been shown
+const sakla=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(_){}},hatirla=(k,all)=>{try{return JSON.parse(localStorage.getItem(k)).filter(x=>all.includes(x))}catch(_){return[]}};
+let onunN=0;try{onunN=+localStorage.getItem('onun')||0}catch(_){}
 const deck=(b,all)=>{if(!b.length)b.push(...all.map(x=>[Math.random(),x]).sort((a,c)=>a[0]-c[0]).map(x=>x[1]));return b.pop()};
-function nextMsg(){count++;if(count===1)return ANA;if(count%4===0)return ONUN[(count/4)%ONUN.length];let m=deck(bag,SOZ);return m}
+function nextMsg(){count++;if(count===1)return ANA;if(count%4===0){onunN=onunN%(ONUN.length-1)+1;sakla('onun',onunN);return ONUN[onunN]}let m=deck(bag,SOZ);sakla('soz',bag);return m}
 const U=(a,b)=>a+(b-a)*Math.random();
 function spawn(kind){let k=kind;if(!k){k=deck(bagW,Object.keys(WORLDS));const rec=[cur&&cur.kind,nxt&&nxt.kind,...son];for(let i=0;i<6&&rec.includes(k);i++)k=deck(bagW,Object.keys(WORLDS))}const own=WORLDS[k].pals;let p=own?own[Math.random()*own.length|0]:deck(bagP,PALS.map((_,i)=>i));const ko=nxt||cur;if(ko&&p===ko.palI)p=own?own[(own.indexOf(p)+1)%own.length]:(p+5)%12;
- const w=new World({kind:k,palI:p,seed0:Math.random()*4294967296|0});w.born=t;return w}
+ if(!kind)sakla('dunya',bagW);const w=new World({kind:k,palI:p,seed0:Math.random()*4294967296|0});w.born=t;return w}
 // the third flower is prepared while the second is still small, so there is always one ready
 let uc=null;function hazirla(){if(!uc)uc=spawn().iste()}
 function gec(){faz-=LS;son.push(cur.kind);if(son.length>4)son.shift();cur.free();cur=nxt;nxt=uc;uc=null;hazirla();snd.gecis()}
@@ -620,7 +623,7 @@ $('#hayir').onclick=$('#simdi').onclick=gir;
 $('#evet').onclick=()=>{if(tamda()){gir();return}if(tamAc&&(!el_||document.fullscreenEnabled)){try{const s=tamAc.call(kok,{navigationUI:'hide'});if(s&&s.catch)s.catch(()=>{})}catch(_){}gir()}else{$('#kapi').hidden=true;$('#yol').hidden=false}};
 let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(size,150)});
 cv.addEventListener('webglcontextlost',e=>{e.preventDefault();yaz('netlik',Math.max(2,lvl-1));yaz('seviye',Math.max(2,lvl-1));setTimeout(()=>location.reload(),400)});
-const boot=()=>{size();harfKur();cur=spawn('gul').hemen();nxt=spawn('kalp').iste();hazirla();faz=.35;last=performance.now();
+const boot=()=>{size();harfKur();bag=hatirla('soz',SOZ);bagW=hatirla('dunya',Object.keys(WORLDS));cur=spawn().hemen();nxt=spawn().iste();hazirla();faz=.35;last=performance.now();
  // every program is run once behind the title, so nothing has to be compiled on the way
  {isinma=true;soz={m:dizgi(ANA),t:3,rung:99,pal:cur.pal};pt(0,0,1,.01,[1,1,1],0,0);render(0);soz=null;isinma=false}
  window.__b={dz(m){soz={m:dizgi(m),t:0,rung:99,pal:cur.pal}},net(i){lvl=i;size()},hepsi:[...ONUN,...SOZ],hazir:()=>harf.hazir,harfBitir(){while(harf.sira.length)harfAdim()},
